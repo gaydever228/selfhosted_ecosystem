@@ -1,0 +1,15 @@
+[Unit]
+Description=Unified Personal Tasks & Calendar Hub (127.0.0.1:8094)
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/digest/secrets.env
+WorkingDirectory=%h/digest
+ExecStart=/usr/bin/uv run --script %h/digest/plan_web.py
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+
+[Install]
+WantedBy=default.target

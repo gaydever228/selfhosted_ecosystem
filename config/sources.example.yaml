@@ -1,0 +1,184 @@
+general_profile: >-
+  Читатель — исследователь, преподаватель и энтузиаст Linux/open-source, автор технического канала,
+  ценитель авторского кино и музыки. Пиши резюме чётко, содержательно и по-русски.
+  Ничего не выдумывай сверх текста источника.
+
+sections:
+  - id: world_news
+    slot: morning
+    title: "🌍 Главные мировые новости"
+    type: rss
+    tier: general
+    window_days: 2
+    min_items: 5
+    max_items: 7
+    max_candidates: 50
+    mark_all_seen: true
+    profile: >-
+      Выбери 5–7 самых важных мировых, политических и экономических событий за последние сутки.
+      Исключай рекламу, спорт, светскую хронику и дубли.
+    feeds:
+      - name: The Guardian (World)
+        urls:
+          - https://www.theguardian.com/world/rss
+      - name: Al Jazeera
+        urls:
+          - https://www.aljazeera.com/xml/rss/all.xml
+      - name: РБК (Главное)
+        urls:
+          - https://rssexport.rbc.ru/rbcnews/news/30/full.rss
+
+  - id: habr
+    slot: morning
+    title: "💻 Хабр: Математика, CS, ОС и Техника"
+    type: rss
+    tier: math
+    window_days: 30
+    min_items: 6
+    max_items: 8
+    max_candidates: 60
+    mark_all_seen: false
+    detailed_summary: true
+    profile: >-
+      Отбери лучшие технические и научные статьи по математике, алгоритмам, ИИ, Linux и железу.
+      Пропускай корпоративный пиар, вакансии и скидки.
+    feeds:
+      - name: "Хабр: Математика"
+        urls:
+          - https://habr.com/ru/rss/hubs/maths/articles/all/?fl=ru&limit=50
+      - name: "Хабр: Алгоритмы"
+        urls:
+          - https://habr.com/ru/rss/hubs/algorithms/articles/all/?fl=ru&limit=50
+      - name: "Хабр: Linux"
+        urls:
+          - https://habr.com/ru/rss/hubs/linux/articles/all/?fl=ru&limit=50
+      - name: "Хабр: Open Source"
+        urls:
+          - https://habr.com/ru/rss/hubs/open_source/articles/all/?fl=ru&limit=50
+    exclude:
+      - вакансии
+      - промокод
+      - дайджест скидок
+
+  - id: tech
+    slot: morning
+    title: "⚙️ Техника, Железо и Linux"
+    type: rss
+    tier: general
+    window_days: 7
+    min_items: 5
+    max_items: 7
+    max_candidates: 50
+    mark_all_seen: false
+    profile: >-
+      Выбери самые интересные материалы о процессорах, GPU, Linux, open-source и новых технологиях.
+      Строго пропускай скидки и распродажи.
+    feeds:
+      - name: Phoronix
+        urls:
+          - https://www.phoronix.com/rss.php
+      - name: OpenNET
+        urls:
+          - https://www.opennet.ru/opennews/opennews_all_utf.rss
+      - name: Liliputing
+        urls:
+          - https://liliputing.com/feed/
+      - name: OMG! Ubuntu
+        urls:
+          - https://www.omgubuntu.co.uk/feed
+    exclude:
+      - "deal:"
+      - discount
+      - coupon
+
+  - id: nplus1
+    slot: morning
+    title: "🔬 N+1, Quanta Magazine и Элементы"
+    type: rss
+    tier: math
+    window_days: 10
+    min_items: 3
+    max_items: 4
+    max_candidates: 40
+    mark_all_seen: false
+    detailed_summary: true
+    profile: >-
+      Отбери 3–4 статьи строго по математике, физике и компьютерным наукам.
+    feeds:
+      - name: N+1
+        urls:
+          - https://nplus1.ru/rss
+      - name: Quanta Magazine
+        urls:
+          - https://www.quantamagazine.org/feed/
+      - name: Элементы
+        urls:
+          - https://elementy.ru/rss/news
+
+  - id: arxiv
+    slot: midday
+    title: "🎓 arXiv: Теория игр, COMSOC и Графы"
+    type: arxiv_api
+    tier: math
+    window_days: 365
+    min_items: 3
+    max_items: 4
+    max_candidates: 50
+    mark_all_seen: false
+    detailed_summary: true
+    profile: >-
+      Отбери 3–4 сильные научные статьи по теории игр, социальному выбору, справедливому делению
+      и гиперграфам. В summary дай математическое пояснение на 3–5 предложений.
+    arxiv_queries:
+      - '(cat:cs.GT OR cat:econ.TH) AND (abs:"social choice" OR abs:"voting" OR abs:"fair division" OR abs:"mechanism design")'
+      - '(cat:cs.GT OR cat:math.CO OR cat:cs.DM) AND (abs:"hypergraph" OR abs:"network formation" OR abs:"coalition formation")'
+    fallback_rss:
+      - https://rss.arxiv.org/rss/cs.GT
+      - https://rss.arxiv.org/rss/econ.TH
+
+  - id: cinema
+    slot: evening
+    title: "🎬 Кино и сериалы"
+    type: rss
+    tier: general
+    window_days: 10
+    min_items: 5
+    max_items: 7
+    max_candidates: 50
+    mark_all_seen: false
+    profile: >-
+      Выбери глубокие рецензии, разборы фильмов, новости авторского кино и фестивали.
+      Пропускай жёлтые сплетни и кликбейт.
+    feeds:
+      - name: The Guardian (Film)
+        urls:
+          - https://www.theguardian.com/film/rss
+      - name: IndieWire
+        urls:
+          - https://www.indiewire.com/feed/
+      - name: Журнал «Сеанс»
+        urls:
+          - https://seance.ru/feed/
+
+  - id: music
+    slot: evening
+    title: "🎵 Музыка: Обзоры и новые релизы"
+    type: rss
+    tier: general
+    window_days: 10
+    min_items: 4
+    max_items: 7
+    max_candidates: 50
+    mark_all_seen: false
+    profile: >-
+      Выбери обзоры новых альбомов, свежие релизы и содержательные музыкальные лонгриды.
+    feeds:
+      - name: Pitchfork (Album Reviews)
+        urls:
+          - https://pitchfork.com/feed/feed-album-reviews/rss
+      - name: Stereogum
+        urls:
+          - https://www.stereogum.com/feed/
+      - name: NME Music
+        urls:
+          - https://www.nme.com/music/feed

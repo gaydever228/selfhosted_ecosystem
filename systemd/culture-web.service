@@ -1,0 +1,14 @@
+[Unit]
+Description=Movies & Music Queue, Ratings and Matrix Bot Web UI (127.0.0.1:8096)
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/digest/secrets.env
+WorkingDirectory=%h/digest
+ExecStart=/usr/bin/uv run --script %h/digest/culture_web.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

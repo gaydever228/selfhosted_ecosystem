@@ -1,0 +1,14 @@
+[Unit]
+Description=Student Grades & Analytics Portal (127.0.0.1:8093)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/digest
+ExecStart=/usr/bin/uv run --script %h/digest/grades_web.py
+Restart=always
+RestartSec=5
+SuccessExitStatus=143
+
+[Install]
+WantedBy=default.target

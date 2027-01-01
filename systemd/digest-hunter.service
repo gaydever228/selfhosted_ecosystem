@@ -1,0 +1,11 @@
+[Unit]
+Description=Hourly Flagship AI Hunter (Pre-builds arXiv & PDF Deep Dives on Gemini-4-Hydrogen)
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/digest/secrets.env
+WorkingDirectory=%h/digest
+ExecStart=/usr/bin/uv run --script %h/digest/digest.py hunt
+TimeoutStartSec=35min
+Nice=15

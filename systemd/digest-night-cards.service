@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly Culture & Papers Cards + Waiting Radar (managed by plan.example.com)
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/digest/secrets.env
+WorkingDirectory=%h/digest
+ExecStart=/usr/bin/uv run --script %h/digest/digest.py night-cards
+TimeoutStartSec=35min
+Nice=15

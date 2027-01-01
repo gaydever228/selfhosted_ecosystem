@@ -1,0 +1,7 @@
+[Unit]
+Description=Server B Health Watchdog
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/digest/secrets.env
+ExecStart=/usr/bin/uv run --script %h/digest/watchdog.py

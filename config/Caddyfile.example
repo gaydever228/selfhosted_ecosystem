@@ -1,0 +1,32 @@
+# Пример конфигурации /etc/caddy/Caddyfile
+# Замените example.com на ваш домен (или запустите scripts/setup_domain.py)
+
+plan.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8094
+}
+
+dm.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8093
+}
+
+articles.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8095
+}
+
+culture.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8096
+}
+
+# Опционально: мониторинг Beszel / менеджер паролей Vaultwarden
+# status.example.com {
+#     reverse_proxy 127.0.0.1:8099
+# }
+# vault.example.com {
+#     reverse_proxy 127.0.0.1:8098 {
+#         header_up X-Real-IP {remote_host}
+#     }
+# }

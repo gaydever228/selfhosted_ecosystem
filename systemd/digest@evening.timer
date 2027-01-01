@@ -1,0 +1,10 @@
+[Unit]
+Description=Вечерний культурный (Кино, Музыка, радар релизов) (managed by plan.example.com)
+
+[Timer]
+OnCalendar=*-*-* 19:30:00
+Persistent=true
+RandomizedDelaySec=600
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,67 @@
+{
+  "agents": [
+    {
+      "role": "local-coder",
+      "model": "ollama/qwen3.5:9b",
+      "provider_note": "Локально (Ollama, $0)",
+      "machine": "Рабочая станция (16–24 ГБ ОЗУ)",
+      "purpose": "Приватный код, скрипты, графики и локальная обработка документов без отправки в облако.",
+      "benchmarks": "SWE-bench, LiveCodeBench, русский язык, размер/RAM"
+    },
+    {
+      "role": "cloud-coder",
+      "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+      "provider_note": "OpenRouter (no-training)",
+      "machine": "Облако",
+      "purpose": "Основной кодер, отладка, терминал и автоматизация.",
+      "benchmarks": "SWE-bench, Terminal-Bench, LiveCodeBench, цена"
+    },
+    {
+      "role": "math-oracle",
+      "model": "anthropic/claude-fable-5.2",
+      "provider_note": "Подписка / API",
+      "machine": "Облако",
+      "purpose": "Сложный аудит доказательств, поиск контрпримеров и научное рецензирование.",
+      "benchmarks": "FrontierMath, HLE-Diamond, GPQA Diamond"
+    }
+  ],
+  "browser_models": [
+    {
+      "role": "Браузерная подписка",
+      "model": "google/gemini-4-neon",
+      "purpose": "Большие PDF-книги, OCR сканов, исследовательская математика.",
+      "benchmarks": "FrontierMath, HLE-Diamond, Vision/OCR"
+    }
+  ],
+  "local_models": [
+    {
+      "machine": "Ноутбук (16 ГБ)",
+      "model": "qwen3.5:9b",
+      "quant": "Ollama CPU, q8_0 KV, 16K ctx",
+      "role": "Основная локальная модель для кода и заметок."
+    },
+    {
+      "machine": "Ноутбук (16 ГБ)",
+      "model": "gemma4:12b",
+      "quant": "Ollama CPU, Vision",
+      "role": "Локальный Vision и долгие размышления."
+    }
+  ],
+  "tools": [
+    "OpenCode",
+    "Ollama",
+    "llama.cpp",
+    "MLX",
+    "Claude Code",
+    "LM Studio"
+  ],
+  "subscriptions_watch": [
+    "Google AI Pro",
+    "OpenAI ChatGPT Plus",
+    "Claude Pro",
+    "GitHub Copilot",
+    "OpenRouter",
+    "Z.ai"
+  ],
+  "preferences": "Качество и точность важнее скорости. Предлагать замену роли только при заметном приросте по профильным бенчмаркам или существенном снижении цены."
+}

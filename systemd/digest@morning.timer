@@ -1,0 +1,13 @@
+[Unit]
+Description=Утренний (Новости, Хабр, Техника, N+1, ИИ-радар) (managed by plan.example.com)
+
+[Timer]
+OnCalendar=Fri *-*-* 07:30:00
+OnCalendar=Mon *-*-* 08:30:00
+OnCalendar=Tue,Thu,Sat,Sun *-*-* 09:30:00
+OnCalendar=Wed *-*-* 10:15:00
+Persistent=true
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

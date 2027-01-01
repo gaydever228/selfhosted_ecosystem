@@ -1,0 +1,36 @@
+# Секреты, ключи, сертификаты и авторизация
+secrets.env
+*.env
+!*.env.example
+google_calendar.json
+grades_auth.json
+*.pem
+*.key
+hosts.yml
+
+# Базы данных SQLite и кэши
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*_cache.json
+quota_state.json
+vpn_state.json
+watchdog_state.json
+tools_seen_tags.json
+
+# Локальные конфиги (используйте *.example в репозитории)
+app/llm_cascade.json
+app/radar_profile.json
+app/sources.yaml
+
+# Пользовательские файлы, архивы, бэкапы и Python-кэш
+out/
+uploads/
+my_papers/
+grades_files/
+*.bak
+*.bak_*
+__pycache__/
+*.pyc
+.DS_Store

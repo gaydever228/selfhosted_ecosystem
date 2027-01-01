@@ -1,0 +1,14 @@
+[Unit]
+Description=Matrix Voice & Text Notes to Obsidian GitHub Bot
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/digest/secrets.env
+WorkingDirectory=%h/digest
+ExecStart=/usr/bin/uv run --script %h/digest/obsidian_bot.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

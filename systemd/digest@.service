@@ -1,0 +1,12 @@
+[Unit]
+Description=Personal Daily Digest (%i edition)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/digest/secrets.env
+WorkingDirectory=%h/digest
+ExecStart=/usr/bin/uv run --script %h/digest/digest.py %i
+TimeoutStartSec=90min
+Nice=10

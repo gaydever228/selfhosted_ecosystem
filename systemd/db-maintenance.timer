@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly SQLite & Cache Maintenance (managed by plan.example.com)
+
+[Timer]
+OnCalendar=*-*-* 01:15:00
+Persistent=false
+RandomizedDelaySec=45
+
+[Install]
+WantedBy=timers.target

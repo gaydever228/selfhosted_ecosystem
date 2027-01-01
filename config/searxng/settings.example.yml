@@ -1,0 +1,45 @@
+use_default_settings: true
+
+general:
+  instance_name: "Personal & AI Search"
+
+search:
+  safe_search: 0
+  autocomplete: "duckduckgo"
+  default_lang: "all"
+  formats:
+    - html
+    - json
+  suspended_times:
+    SearxEngineAccessDenied: 600
+    SearxEngineCaptcha: 600
+    SearxEngineTooManyRequests: 300
+
+server:
+  secret_key: "CHANGE_ME_TO_64_CHAR_RANDOM_HEX"
+  limiter: false
+  image_proxy: true
+
+engines:
+  - name: google
+    disabled: false
+  - name: duckduckgo
+    disabled: false
+  - name: wikipedia
+    disabled: false
+  - name: arxiv
+    disabled: false
+  - name: google scholar
+    disabled: false
+  - name: semantic scholar
+    disabled: false
+  - name: crossref
+    disabled: false
+  - name: github
+    disabled: false
+  - name: arch linux wiki
+    disabled: false
+  - name: bing
+    disabled: false
+  - name: yandex
+    disabled: false
