@@ -159,6 +159,11 @@ class EliteBusyError(RuntimeError):
     pass
 
 
+class LLMLockTimeoutError(RuntimeError):
+    """Выбрасывается, если замок /tmp/server_b_llm.lock не освободился за lock_timeout секунд."""
+    pass
+
+
 def _cleanup_vpn_on_exit():
     global _GEMINI_VPN_ACTIVE
     if _GEMINI_VPN_ACTIVE:
@@ -507,6 +512,8 @@ def classify_task_area(task_name: str, tier: str = "general") -> str:
         return "Радар ожидания"
     if low.startswith(("уточнение:", "обновление:", "длительность:")) or low == "culture web":
         return "Кино и Музыка (сайт)"
+    if low.startswith(("twitch", "lan:", "gateway:", "внешн")):
+        return "Twitch / LAN API"
     return "Наука (прочее)" if tier == "math" else "Прочее"
 
 
@@ -1164,10 +1171,87 @@ def get_llm_stats(days: int = 7, recent_limit: int = 50) -> dict:
     }
 
 
-def call_llm_sequential(system, user, tier="general", task_name="Задача", only_elite=False, notify_logs=False, images=None, allow_paid=True):
+def _build_chat_messages(system, user, messages=None, images=None):
+    built = []
+    has_sys = False
+    if messages and isinstance(messages, list):
+        for m in messages:
+            if not isinstance(m, dict):
+                continue
+            role = str(m.get("role") or "user").strip().lower()
+            if role not in {"system", "user", "assistant"}:
+                role = "user"
+            if role == "system":
+                has_sys = True
+            content = m.get("content")
+            if content is None:
+                continue
+            if isinstance(content, list):
+                built.append({"role": role, "content": list(content)})
+            else:
+                built.append({"role": role, "content": str(content)})
+    if system and not has_sys:
+        built.insert(0, {"role": "system", "content": str(system)})
+    if not built or (user and not messages):
+        built.append({"role": "user", "content": str(user or "")})
+
+    if images:
+        img_parts = [
+            {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}}
+            for mime, b64 in images
+        ]
+        target_idx = -1
+        for idx in range(len(built) - 1, -1, -1):
+            if built[idx]["role"] == "user":
+                target_idx = idx
+                break
+        if target_idx == -1:
+            built.append({"role": "user", "content": [{"type": "text", "text": ""}, *img_parts]})
+        else:
+            cur_c = built[target_idx]["content"]
+            if isinstance(cur_c, list):
+                built[target_idx]["content"] = [*cur_c, *img_parts]
+            else:
+                built[target_idx]["content"] = [{"type": "text", "text": str(cur_c)}, *img_parts]
+
+    chars_in = 0
+    has_img = bool(images)
+    for m in built:
+        c = m.get("content")
+        if isinstance(c, str):
+            chars_in += len(c)
+        elif isinstance(c, list):
+            for part in c:
+                if isinstance(part, dict):
+                    if part.get("type") == "text":
+                        chars_in += len(str(part.get("text") or ""))
+                    elif part.get("type") == "image_url":
+                        has_img = True
+    return built, chars_in, has_img
+
+
+def call_llm_sequential(
+    system, user="", tier="general", task_name="Задача", only_elite=False,
+    notify_logs=False, images=None, allow_paid=True,
+    messages=None, lock_timeout=None, pause_sec=None, model_filter="",
+):
     global LAST_USED_MODEL, LAST_CALL_DETAIL, _GEMINI_VPN_ACTIVE
+    chat_messages, chars_in_total, has_images = _build_chat_messages(system, user, messages=messages, images=images)
+    eff_pause = PAUSE if pause_sec is None else max(0.0, float(pause_sec))
     lock_file = open(LOCK_PATH, "a")
-    fcntl.flock(lock_file, fcntl.LOCK_EX)
+    if lock_timeout is None:
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+    else:
+        deadline = time.time() + max(0.1, float(lock_timeout))
+        while True:
+            try:
+                fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.time() >= deadline:
+                    lock_file.close()
+                    raise LLMLockTimeoutError(f"LLM-каскад Сервера B занят другой задачей (ожидание > {lock_timeout}с).")
+                time.sleep(0.25)
     pathlib.Path(LOCK_PATH).touch()
     _GEMINI_VPN_ACTIVE = False
     try:
@@ -1182,12 +1266,15 @@ def call_llm_sequential(system, user, tier="general", task_name="Задача", 
             qstate = load_quota_state()
             rpm_waits = []
             providers = get_ranked_providers(tier, only_elite=only_elite, allow_paid=allow_paid)
+            if model_filter:
+                mf_low = model_filter.strip().lower()
+                providers = [p for p in providers if p[3].lower() == mf_low]
 
             for label, base, key, model, extra in providers:
                 init_model_stat(label)
                 if label in EXHAUSTED_MODELS or model in EXHAUSTED_MODEL_IDS:
                     continue
-                if images and (model.lower() not in _vision_model_ids()) and not any(tok in model.lower() for tok in ("gemini-", "gemma-4-", "muse-ember-1.1", "nemotron-3.5-super-vl", "glm-4.6v")):
+                if has_images and (model.lower() not in _vision_model_ids()) and not any(tok in model.lower() for tok in ("gemini-", "gemma-4-", "muse-ember-1.1", "nemotron-3.5-super-vl", "glm-4.6v")):
                     skip_events.append((label, "пропущена (нет поддержки Vision)"))
                     continue
 
@@ -1229,7 +1316,7 @@ def call_llm_sequential(system, user, tier="general", task_name="Задача", 
                     _GEMINI_VPN_ACTIVE = False
 
                 prov, key_idx, clean_title = _meta_from_provider(label, base, model, key)
-                chars_in = len(system or "") + len(user or "")
+                chars_in = chars_in_total
                 max_vpn_retries = 3 if is_google else 1
                 for vpn_try in range(1, max_vpn_retries + 1):
                     read_t = 600.0 if "PDF" in task_name else 180.0
@@ -1240,21 +1327,9 @@ def call_llm_sequential(system, user, tier="general", task_name="Задача", 
                     try:
                         print(f"[LLM -> Думает] {task_name} -> {label} (ждём до {int(read_t)}с)...", file=sys.stderr, flush=True)
                         t0 = time.time()
-                        if images:
-                            user_content = [{"type": "text", "text": user}]
-                            for mime, b64 in images:
-                                user_content.append({
-                                    "type": "image_url",
-                                    "image_url": {"url": f"data:{mime};base64,{b64}"},
-                                })
-                        else:
-                            user_content = user
                         create_kwargs = dict(
                             model=model,
-                            messages=[
-                                {"role": "system", "content": system},
-                                {"role": "user", "content": user_content},
-                            ],
+                            messages=chat_messages,
                             stream=True,
                         )
                         if extra:
@@ -1335,7 +1410,8 @@ def call_llm_sequential(system, user, tier="general", task_name="Задача", 
                                     else "\n- **Почему именно она (пропущены выше):**\n  - " + "\n  - ".join(skipped_lines)
                                 )
                                 send_log_to_matrix(f"✅ **Задача выполнена ИИ:**\n{log_line}{why_block}")
-                            time.sleep(PAUSE)
+                            if eff_pause > 0:
+                                time.sleep(eff_pause)
                             return out
                         else:
                             record_llm_call(

@@ -31,3 +31,20 @@
   - жёсткий бюджет времени сканирования (`95с` в фоне / `210с` вручную) и 15-минутный cooldown `gemini_fail_until` при полном падении узлов, чтобы не подвешивать `/tmp/server_b_llm.lock`.
 - `watchdog.py` запускается каждые 5 минут (`watchdog.timer`): проверяет локальные веб-порты, доступность SearXNG и состояние VPN, отправляя алерт при сбое (с антиспам-состоянием `watchdog_state.json`).
 - **Если VPN не нужен:** достаточно не задавать прокси-переменные — запросы к OpenRouter, Z.ai и Google (в поддерживаемых регионах) работают напрямую.
+
+## 4. Локальный LAN-шлюз (`llm_gateway.py`) и клиент (`app/clients/server_b_llm.py`)
+Позволяет другим машинам в домашней локальной сети (например, ботам на соседнем ноутбуке) обращаться к ИИ-каскаду Сервера B **без настройки VPN на клиенте**:
+- Работает отдельным сервисом `llm-gateway.service` (`0.0.0.0:8092`, НЕ проксируется в Caddy наружу).
+- Принимает запросы строго из приватных подсетей (`192.168.0.0/16`, `10.0.0.0/8`, `172.16.0.0/12`, `127.0.0.0/8`) с проверкой `Authorization: Bearer <LLM_GATEWAY_TOKEN>`.
+- По умолчанию `LLM_GATEWAY_ALLOW_PAID=0` (платные модели OpenRouter запрещены для LAN-клиентов).
+- Поддерживает нативный эндпоинт `POST /v1/cascade/chat` (одиночные запросы, история `messages`, Vision, `lock_timeout`) и OpenAI-совместимый `POST /v1/chat/completions` (`model="cascade:cheap" | "cascade:general" | "cascade:math"`).
+- Клиентский модуль `app/clients/server_b_llm.py` не имеет внешних зависимостей (Python 3.11+ stdlib), поддерживает `sync`/`asyncio` (`aask`/`achat`) и класс `ChatSession` с переключением истории на лету (`keep_history=True/False`).
+
+```python
+from server_b_llm import ServerBLLM, ChatSession
+
+llm = ServerBLLM(host="192.168.1.100", port=8092, token="YOUR_GATEWAY_TOKEN")
+chat = ChatSession(llm, system="Ты бот-помощник.", tier="cheap", task_name="Twitch: чат", keep_history=True)
+reply = await chat.asend("Привет!")
+chat.set_history_mode(False)  # переключить в режим без истории
+```

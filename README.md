@@ -11,7 +11,7 @@
 | **Научный Радар и Очередь статей** | `articles.example.com` | `127.0.0.1:8095` | `papers_web.py` | [docs/articles.md](docs/articles.md) |
 | **Кино и Музыка — Очередь, Вишлист и Оценки** | `culture.example.com` | `127.0.0.1:8096` | `culture_web.py` | [docs/culture.md](docs/culture.md) |
 | **Дайджесты, Ночной охотник и ИИ-радар 2.1** | таймеры `systemd` | — | `digest.py`, `radar_profile.py`, `db_maintenance.py` | [docs/digest-and-radar.md](docs/digest-and-radar.md) |
-| **ИИ-маршрутизатор, квоты и ротация VPN** | библиотека | `127.0.0.1:2080` (опц.) | `llm_router.py`, `throne_vpn.py`, `watchdog.py` | [docs/llm-router-and-vpn.md](docs/llm-router-and-vpn.md) |
+| **ИИ-маршрутизатор, LAN-шлюз и ротация VPN** | локально (LAN) | `0.0.0.0:8092`, `127.0.0.1:2080` | `llm_router.py`, `llm_gateway.py`, `clients/server_b_llm.py`, `throne_vpn.py`, `watchdog.py` | [docs/llm-router-and-vpn.md](docs/llm-router-and-vpn.md) |
 | **Бот «Дайана» (Matrix ↔ Obsidian / Порталы)** | Matrix-клиент | — | `obsidian_bot.py` | [docs/bot-diana.md](docs/bot-diana.md) |
 | **SSO-авторизация, шрифты и SearXNG** | `.example.com` | `127.0.0.1:8097` | `portal_auth.py`, `ui_fonts.py`, `config/searxng/` | [docs/deployment.md](docs/deployment.md) |
 
